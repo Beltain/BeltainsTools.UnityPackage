@@ -1,3 +1,11 @@
+## \[0.3.8-alpha] - \[06/12/26]
+
+## Fix for Input Router
+
+* Simple fix for better flagging input cancellations
+
+
+
 ## \[0.3.7-alpha] - \[10/10/26]
 
 ## Improvements to HSM
@@ -5,6 +13,8 @@
 * Added Overlay States
 * Reworked ToString for StateMachine and TransitionSequencer to be more verbose
 * Reworked Transitions to accommodate Overlays
+
+
 
 ## \[0.3.6-alpha] - \[14/09/26]
 

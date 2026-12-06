@@ -306,7 +306,8 @@ namespace BeltainsTools.PlayerInteraction
             }
         }
 
-        private void HandleClickUpEvent(PointerEventData.InputTypes inputType)
+        /// <param name="wasInterrupted">The click was cut short (eg. its input map was disabled) rather than released by the player</param>
+        private void HandleClickUpEvent(PointerEventData.InputTypes inputType, bool wasInterrupted)
         {
             if (!m_Pointer.Clicks.TryGetValue(inputType, out PointerEventData.Click click))
             {
@@ -316,8 +317,13 @@ namespace BeltainsTools.PlayerInteraction
 
             UpdatePointerPosition();
 
+            click.WasInterrupted = wasInterrupted;
+
             if (click.Drag != null)
+            {
+                click.Drag.WasInterrupted = wasInterrupted;
                 HandleDragStopEvent(click);
+            }
 
             if (click.Handlers != null)
             {
@@ -325,8 +331,8 @@ namespace BeltainsTools.PlayerInteraction
                 foreach (IClickUpHandler clickUpHandler in click.Handlers.Where(r => r is IClickUpHandler).Select(r => r as IClickUpHandler))
                     clickUpHandler.OnClickUp(m_Pointer, click);
 
-                // Full click handlers from original click down event
-                IClickHandler[] finalClickHandlers = m_Pointer.GetEventComponents<IClickHandler>(); 
+                // Full click handlers from original click down event. An interrupted click was never completed, so doesn't count
+                IClickHandler[] finalClickHandlers = wasInterrupted ? null : m_Pointer.GetEventComponents<IClickHandler>();
                 IEnumerable<IClickHandler> originalClickHandlers = click.Handlers.Where(r => r != null && r is IClickHandler).Select(r => r as IClickHandler);
                 if (finalClickHandlers != null)
                 {
@@ -382,12 +388,18 @@ namespace BeltainsTools.PlayerInteraction
 
 
 
+        /// <summary>
+        /// Whether a canceled click action was cut short rather than released. Disabling an action (or its map) mid press cancels it the same way a release does,
+        /// but the control is still held down when that happens
+        /// </summary>
+        private static bool IsInterruptedCancel(InputAction.CallbackContext context) => context.control != null && context.control.IsPressed();
+
         private void OnClick_Primary(InputAction.CallbackContext context)
         {
             if (context.started)
                 HandleClickDownEvent(PointerEventData.InputTypes.Primary);
             else if (context.canceled)
-                HandleClickUpEvent(PointerEventData.InputTypes.Primary);
+                HandleClickUpEvent(PointerEventData.InputTypes.Primary, IsInterruptedCancel(context));
         }
 
 
@@ -396,7 +408,7 @@ namespace BeltainsTools.PlayerInteraction
             if (context.started)
                 HandleClickDownEvent(PointerEventData.InputTypes.Secondary);
             else if (context.canceled)
-                HandleClickUpEvent(PointerEventData.InputTypes.Secondary);
+                HandleClickUpEvent(PointerEventData.InputTypes.Secondary, IsInterruptedCancel(context));
         }
 
 
@@ -449,6 +461,8 @@ namespace BeltainsTools.PlayerInteraction
 
             public bool HasAttemptedDrag;
             public Drag Drag;
+            /// <summary>Set when the click ends. True if it was cut short (eg. its input map was disabled mid press) rather than released, <see cref="IClickHandler"/>s aren't called for these</summary>
+            public bool WasInterrupted;
         }
 
         public class Drag
@@ -457,6 +471,8 @@ namespace BeltainsTools.PlayerInteraction
             public Vector2 ScreenOrigin;
             public Vector2 ScreenPosition;
             public IDragHandlerBase[] Handlers;
+            /// <summary>Set before <see cref="IDragEndHandler.OnDragEnd"/>. True if the drag was cut short (eg. its input map was disabled mid drag) rather than released, so treat it as a cancel</summary>
+            public bool WasInterrupted;
 
             public Vector2 ScreenDelta => ScreenPosition - ScreenOrigin;
         }
