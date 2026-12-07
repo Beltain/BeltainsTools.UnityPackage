@@ -1,3 +1,11 @@
+## \[0.3.9-alpha] - \[07/12/26]
+
+## Fix for Quaternion Springs
+
+* Quaternion damped springs (and so SpringyTransform rotations) now turn the short way round, rather than sometimes going the long way (eg. 270° to 0° as a 270° turn)
+
+
+
 ## \[0.3.8-alpha] - \[06/12/26]
 
 ## Fix for Input Router

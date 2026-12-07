@@ -200,6 +200,10 @@ namespace BeltainsTools.Maths
         public static void CalcDampedSimpleHarmonicMotion(ref Quaternion position, ref Quaternion velocity,
             Quaternion equilibriumPosition, float deltaTime, float angularFrequency, float dampingRatio)
         {
+            // NB: q and -q are the same rotation. Head for whichever is closer, or springing component by component can turn the long way round
+            if (Quaternion.Dot(position, equilibriumPosition) < 0f)
+                equilibriumPosition = new Quaternion(-equilibriumPosition.x, -equilibriumPosition.y, -equilibriumPosition.z, -equilibriumPosition.w);
+
             DampedSpringMotionParams motionParams = CalcDampedSpringMotionParams(deltaTime, angularFrequency, dampingRatio);
             UpdateDampedSpringMotion(ref position.x, ref velocity.x, equilibriumPosition.x, motionParams);
             UpdateDampedSpringMotion(ref position.y, ref velocity.y, equilibriumPosition.y, motionParams);
