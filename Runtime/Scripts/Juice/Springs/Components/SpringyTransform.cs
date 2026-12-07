@@ -16,6 +16,12 @@ namespace BeltainsTools.Juice
         [SerializeField]
         private float m_LocalScaleMinValue = 0.00001f;
 
+        /// <summary>Each spring's authored settings, kept so overrides can be undone. Captured before the first override</summary>
+        private DampedSpring.Settings m_PositionSpringDefaults;
+        private DampedSpring.Settings m_RotationSpringDefaults;
+        private DampedSpring.Settings m_LocalScaleSpringDefaults;
+        private bool m_HasSpringDefaults = false;
+
         private bool ControlPosition => (m_ControlTypes & TransformControlTypes.Position) != 0;
         private bool ControlRotation => (m_ControlTypes & TransformControlTypes.Rotation) != 0;
         private bool ControlLocalScale => (m_ControlTypes & TransformControlTypes.LocalScale) != 0;
@@ -73,6 +79,35 @@ namespace BeltainsTools.Juice
         }
 
 
+        /// <summary>
+        /// Override how the given <paramref name="springs"/> move, eg. a snappier spring for one kind of motion. Springs carry on from where they are, so this can be changed mid-motion.<br/>
+        /// Undo with <see cref="ResetSpringSettings"/>
+        /// </summary>
+        public void SetSpringSettings(TransformControlTypes springs, DampedSpring.Settings settings)
+        {
+            CaptureSpringDefaults();
+            if ((springs & TransformControlTypes.Position) != 0)
+                m_PositionSpring.Settings = settings;
+            if ((springs & TransformControlTypes.Rotation) != 0)
+                m_RotationSpring.Settings = settings;
+            if ((springs & TransformControlTypes.LocalScale) != 0)
+                m_LocalScaleSpring.Settings = settings;
+        }
+
+        /// <summary>Put the given <paramref name="springs"/> back to their authored settings, undoing <see cref="SetSpringSettings"/></summary>
+        public void ResetSpringSettings(TransformControlTypes springs = ~(TransformControlTypes)0)
+        {
+            if (!m_HasSpringDefaults)
+                return; // never overridden
+            if ((springs & TransformControlTypes.Position) != 0)
+                m_PositionSpring.Settings = m_PositionSpringDefaults;
+            if ((springs & TransformControlTypes.Rotation) != 0)
+                m_RotationSpring.Settings = m_RotationSpringDefaults;
+            if ((springs & TransformControlTypes.LocalScale) != 0)
+                m_LocalScaleSpring.Settings = m_LocalScaleSpringDefaults;
+        }
+
+
         public void SetControlsActive(TransformControlTypes controls, bool isActive)
         {
             DeinitialiseControlSprings();
@@ -104,6 +139,17 @@ namespace BeltainsTools.Juice
                 m_RotationSpring.Init(m_RotationSpring.Target, m_RotationSpring.Current, OnRotationSpringUpdate);
             if (ControlLocalScale)
                 m_LocalScaleSpring.Init(m_LocalScaleSpring.Target, m_LocalScaleSpring.Current, OnLocalScaleSpringUpdate);
+        }
+
+        /// <remarks>NB: lazy rather than in Awake, so overriding before Awake doesn't get mistaken for the authored settings</remarks>
+        private void CaptureSpringDefaults()
+        {
+            if (m_HasSpringDefaults)
+                return;
+            m_PositionSpringDefaults = m_PositionSpring.Settings;
+            m_RotationSpringDefaults = m_RotationSpring.Settings;
+            m_LocalScaleSpringDefaults = m_LocalScaleSpring.Settings;
+            m_HasSpringDefaults = true;
         }
 
         private void DeinitialiseControlSprings()

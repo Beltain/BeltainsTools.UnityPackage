@@ -1,3 +1,12 @@
+## \[0.3.10-alpha] - \[07/12/26]
+
+## Spring Settings Overrides
+
+* Added DampedSpring.Settings (frequency + damping), readable and settable on any damped spring through its Settings property
+* Added SpringyTransform.SetSpringSettings / ResetSpringSettings, to swap how its springs move at runtime (eg. snappier placement than dragging) and put them back
+
+
+
 ## \[0.3.9-alpha] - \[07/12/26]
 
 ## Fix for Quaternion Springs

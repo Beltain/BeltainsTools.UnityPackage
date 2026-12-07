@@ -6,6 +6,23 @@ namespace BeltainsTools.Juice
 {
     public static class DampedSpring
     {
+        /// <summary>How a spring moves. Serializable, so a set of settings can be authored and applied to a spring at runtime</summary>
+        [System.Serializable]
+        public struct Settings
+        {
+            [Tooltip("How quickly the spring closes in on its target. Higher is snappier")]
+            public float Frequency;
+            [Range(0f, 1f), Tooltip("1 settles without overshooting, lower values bounce more")]
+            public float Damping01;
+
+            public Settings(float frequency, float damping01)
+            {
+                Frequency = frequency;
+                Damping01 = damping01;
+            }
+        }
+
+
         [System.Serializable]
         public abstract class Base
         {
@@ -15,6 +32,17 @@ namespace BeltainsTools.Juice
             protected float m_Damping01;
 
             private float m_Epsilon;
+
+            /// <summary>The spring's frequency and damping. Can be changed mid-motion, the spring carries on from where it is</summary>
+            public Settings Settings
+            {
+                get => new Settings(m_Frequency, m_Damping01);
+                set
+                {
+                    m_Frequency = value.Frequency;
+                    m_Damping01 = Mathf.Clamp01(value.Damping01);
+                }
+            }
 
             public Base(float frequency, float damping01, float epsilon = 0.0001f)
             {
