@@ -9,11 +9,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.StateMachines.HSM
 {
-    public abstract class State
+    public abstract partial class State
     {
+        [AutoStaticsCleanup]
         public static HashSet<State> s_AncestorCache = new HashSet<State>();
 
         public readonly StateMachine Machine;

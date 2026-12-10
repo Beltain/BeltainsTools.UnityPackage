@@ -1,4 +1,5 @@
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools
 {
@@ -8,8 +9,9 @@ namespace BeltainsTools
     /// <summary>A <see cref="Singleton"/> component that ensures only one instance of the component exists in the scene at any given time.</summary>
     /// <remarks>Does not persist between scene loads. Use <see cref="PersistentSingleton{T}"/> for that behavior.</remarks>
     [DisallowMultipleComponent]
-    public abstract class Singleton<T> : Singleton where T : Singleton<T>
+    public abstract partial class Singleton<T> : Singleton where T : Singleton<T>
     {
+        [AutoStaticsCleanup]
         public static T Instance;
 
         protected virtual void Awake()

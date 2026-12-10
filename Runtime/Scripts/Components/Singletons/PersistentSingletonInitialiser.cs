@@ -3,14 +3,16 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools
 {
     /// <summary>
     /// Use for ordered initialisation of <see cref="PersistentSingleton{T}"/>s
     /// </summary>
-    public class PersistentSingletonInitialiser : MonoBehaviour
+    public partial class PersistentSingletonInitialiser : MonoBehaviour
     {
+        [AutoStaticsCleanup]
         public static InitialisationStages s_InitStage = InitialisationStages.Uninitialised;
 
         [SerializeField]

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.Utilities
 {
@@ -83,6 +84,7 @@ namespace BeltainsTools.Utilities
             return outBounds;
         }
 
+        [NoAutoStaticsCleanup]
         static Vector3[] _s_WorldBoundsCorners = new Vector3[8];
         public static void GetScreenBoundsForWorldBounds(Camera cam, UnityEngine.Bounds worldObjectBounds, ref UnityEngine.Bounds outBounds)
         {

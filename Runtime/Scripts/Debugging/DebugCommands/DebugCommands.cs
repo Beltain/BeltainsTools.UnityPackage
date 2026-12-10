@@ -1,12 +1,16 @@
 using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
+using UnityEngine.Assemblies;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.Debugging
 {
-    public static class DebugCommands
+    public static partial class DebugCommands
     {
+        [AutoStaticsCleanup]
         public static Command[] s_Commands { get; private set; } = new Command[0];
+        [AutoStaticsCleanup]
         public static AccessLevelTypes s_CurrentAccessLevel = AccessLevelTypes.Unset;
 
         /// <summary>Lower levels should have higher access (enum integer value lower)</summary>
@@ -160,7 +164,7 @@ namespace BeltainsTools.Debugging
                 throw new System.Exception("Trying to rebuild debug commands when no access level has been set. Please assign an access level with the DebugCommands.SetAccessLevel method first");
 
             List<Command> commands = new List<Command>();
-            foreach (Assembly assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+            foreach (Assembly assembly in CurrentAssemblies.GetLoadedAssemblies())
             {
                 foreach (System.Type type in assembly.GetTypes())
                 {

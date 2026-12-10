@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using Newtonsoft.Json;
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.Serialization
 {
     public class DataService_JSON : DataService
     {
+        [NoAutoStaticsCleanup]
         static readonly JsonSerializerSettings SerializerSettings = new JsonSerializerSettings()
         {
             TypeNameHandling = TypeNameHandling.Auto,

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.EventHandling
 {
@@ -16,6 +17,7 @@ namespace BeltainsTools.EventHandling
         System.Threading.Thread m_Thread;
 #endif
 
+        [NoAutoStaticsCleanup]
         static readonly DelegateIterator<T> s_NullIterator = new DelegateIterator<T>();
 
         public int Count { get { return m_Delegates.Count; } }

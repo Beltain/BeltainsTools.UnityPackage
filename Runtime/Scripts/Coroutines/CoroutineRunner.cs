@@ -2,14 +2,16 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.Coroutines
 {
-    public class CoroutineRunner : MonoBehaviour
+    public partial class CoroutineRunner : MonoBehaviour
     {
         private const string k_GOInstanceName = "_CoroutineRunner";
         private const float k_CleanupTimeout = 120f;
 
+        [AutoStaticsCleanup]
         private static CoroutineRunner s_Instance;
 
         private HashSet<RunHandle> m_RunningHandles = new HashSet<RunHandle>();

@@ -3,13 +3,16 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 
 /// <summary>Debugging wrapper class for ease of use with, extending, and giving us more control over default debug behaviours</summary>
-public static class d
+public static partial class d
 {
+    [AutoStaticsCleanup]
     static ulong s_DebugFrameCount = 0;
 
+    [NoAutoStaticsCleanup]
     static bool DebugActive = Application.isEditor || Debug.isDebugBuild;
         
 
@@ -30,9 +33,12 @@ public static class d
 
 
     #region Tracking_____Tracking_____Tracking_____Tracking_____Tracking_____Tracking_____Tracking_____Tracking
+    [AutoStaticsCleanup]
     static Dictionary<string, TelemetryMessage> s_TelemetryMessages = new Dictionary<string, TelemetryMessage>();
+    [AutoStaticsCleanup]
     static bool s_TelemetryMessagesUpdatedThisTick = false;
 
+    [AutoStaticsCleanup]
     public static BEvent<IEnumerable<TelemetryMessage>> TelemetryMessagesUpdatedEvent;
 
     public static IEnumerable<TelemetryMessage> GetTrackedMessages()

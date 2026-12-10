@@ -5,6 +5,7 @@ using System.Reflection;
 using BeltainsTools.Utilities;
 using BeltainsTools;
 using BeltainsTools.Debugging;
+using Unity.Scripting.LifecycleManagement;
 
 [System.AttributeUsage(System.AttributeTargets.Method, AllowMultiple = false)]
 public class DebugCommandAttribute : System.Attribute 
@@ -14,6 +15,7 @@ public class DebugCommandAttribute : System.Attribute
     public DebugCommands.AccessLevelTypes m_AccessLevel;
 
 
+    [NoAutoStaticsCleanup]
     static HashSet<System.Type> s_SupportedTypes = new HashSet<System.Type> //Arbitrary list but can be expanded as needed
     {
         typeof(bool),
@@ -26,6 +28,7 @@ public class DebugCommandAttribute : System.Attribute
         typeof(string),
     };
 
+    [NoAutoStaticsCleanup]
     static readonly Dictionary<System.Type, string[]> s_ParameterAutofillSuggestions = new Dictionary<System.Type, string[]>
     {
         { typeof(bool), new string[] { "true", "false" } },

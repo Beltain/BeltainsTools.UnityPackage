@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.PlayerInteraction
 {
@@ -29,7 +30,9 @@ namespace BeltainsTools.PlayerInteraction
         [SerializeField]
         private InputMappingSettings m_InputMapping;
 
+        [AutoStaticsCleanup]
         private static List<RaycastResult> s_RaycastResultsCache = new List<RaycastResult>();
+        [NoAutoStaticsCleanup]
         private static RaycastHit[] s_RaycastHitsCache = new RaycastHit[16];
 
         private PointerEventData m_Pointer = new PointerEventData();

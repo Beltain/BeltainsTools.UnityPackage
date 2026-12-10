@@ -9,10 +9,11 @@ using System.Linq;
 using BeltainsTools.Utilities;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.Debugging
 {
-    public class UI_Terminal_Panel : MonoBehaviour
+    public partial class UI_Terminal_Panel : MonoBehaviour
     {
         [SerializeField] protected Color m_HighlightColor = Color.red;
         [SerializeField] protected UI_TextOutput_Element m_HistoryOutputElementPrefab;
@@ -22,6 +23,7 @@ namespace BeltainsTools.Debugging
         [SerializeField] protected RectTransform m_AutofillSuggestionsBox;
         [SerializeField] protected RectTransform m_AutofillOverflowElement;
 
+        [AutoStaticsCleanup]
         static UI_Terminal_Panel s_ActiveInstance;
 
         Canvas m_Canvas;
@@ -31,6 +33,7 @@ namespace BeltainsTools.Debugging
         BEvent<UI_Terminal_Panel> CloseRequestedEvent;
         BEvent<bool> InputFieldSelectedEvent;
 
+        [NoAutoStaticsCleanup]
         static char k_TokenSeparatorChar = ' '; //Character that defines how tokens are recognised and separated
 
         string m_CurText = string.Empty;
@@ -47,6 +50,7 @@ namespace BeltainsTools.Debugging
         int m_InputHistorySearchIndex = -1; //The index we're currently searching through in the history. -1 = not cycling history
         bool m_IsMidHistorySearch = false;
 
+        [NoAutoStaticsCleanup]
         static readonly char[] s_AutofillBreakChars = new char[] { '.', '_'}; //Complete array of all chars that breaks up tokens, besdies space, as space is considered the actual token separator for this system.
 
         Pool<UI_TextOutput_Element> m_AutofillSuggestionElementsPool;

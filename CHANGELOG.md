@@ -1,3 +1,13 @@
+## \[0.4.0-alpha] - \[10/12/26]
+
+## CoreCLR Preparation
+
+* Minimum Unity version is now 6000.7
+* Static fields, properties and events are now marked [AutoStaticsCleanup] or [NoAutoStaticsCleanup], with their types declared partial where needed, so they reset correctly without a domain reload
+* DebugCommands now gathers commands with CurrentAssemblies.GetLoadedAssemblies() instead of AppDomain.GetAssemblies()
+
+
+
 ## \[0.3.10-alpha] - \[07/12/26]
 
 ## Spring Settings Overrides

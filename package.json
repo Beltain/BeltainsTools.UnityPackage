@@ -1,9 +1,9 @@
 {
   "name": "com.beltainjordaan.beltainstools",
-  "version": "0.3.10-alpha",
+  "version": "0.4.0-alpha",
   "displayName": "BeltainsTools",
   "description": "A collection of helpful Unity tools, utilities, and extensions for a more enjoyable game dev experience.",
-  "unity": "6000.5",
+  "unity": "6000.7",
   "dependencies": {
     "com.mackysoft.serializereference-extensions": "https://github.com/mackysoft/Unity-SerializeReferenceExtensions.git?path=Assets/MackySoft/MackySoft.SerializeReferenceExtensions",
     "com.unity.nuget.newtonsoft-json": "3.2.1",

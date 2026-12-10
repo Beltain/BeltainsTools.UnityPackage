@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.Experimental
 {
@@ -142,7 +143,9 @@ namespace BeltainsTools.Experimental
             baseMesh.AddPlane(vertices[0], vertices[1], vertices[2], vertices[3]);
         }
 
+        [NoAutoStaticsCleanup]
         static List<Vector3> _s_AddPlane_Vertices = new List<Vector3>();
+        [NoAutoStaticsCleanup]
         static List<int> _s_AddPlane_Triangles = new List<int>();
         public static void AddPlane(this Mesh baseMesh, Vector3 vertexPosBL, Vector3 vertexPosTL, Vector3 vertexPosTR, Vector3 vertexPosBR)
         {
@@ -179,7 +182,9 @@ namespace BeltainsTools.Experimental
             return mesh;
         }
 
+        [NoAutoStaticsCleanup]
         static List<Vector3> _s_AddTriangle_Vertices = new List<Vector3>();
+        [NoAutoStaticsCleanup]
         static List<int> _s_AddTriangle_Triangle = new List<int>();
         public static void AddTriangle(this Mesh baseMesh, Vector3 vertexPos1, Vector3 vertexPos2, Vector3 vertexPos3)
         {

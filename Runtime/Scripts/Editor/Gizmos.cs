@@ -2,11 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.Editor
 {
-    public static class Bizmos
+    public static partial class Bizmos
     {
+        [AutoStaticsCleanup]
         static Stack<Color> ColorCache = new Stack<Color>();
 
         static void CacheAndSetColor(Color color)

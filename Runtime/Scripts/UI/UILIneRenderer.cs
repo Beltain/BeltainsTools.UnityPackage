@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.UI
 {
@@ -145,6 +146,7 @@ namespace BeltainsTools.UI
             }
 
 
+            [NoAutoStaticsCleanup]
             static Vector2[] cornerSegmentDrawVerts = new Vector2[4]; // max 4 for quads
             public void Draw(VertexHelper vh, Color color)
             {

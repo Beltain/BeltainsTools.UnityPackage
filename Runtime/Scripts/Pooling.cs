@@ -4,11 +4,13 @@ using System.Linq;
 using UnityEngine.UIElements;
 using System.Reflection;
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.Pooling
 {
-    public class Pooler
+    public partial class Pooler
     {
+        [AutoStaticsCleanup]
         public static Pooler Inst = null;
 
         /// <summary>Existing pools for prefab <see cref="GameObject"/> entity IDs</summary>
@@ -122,7 +124,7 @@ namespace BeltainsTools.Pooling
         }
     }
 
-    internal class PooledTypeMessager
+    internal partial class PooledTypeMessager
     {
         internal enum MessageTypes
         {
@@ -133,9 +135,12 @@ namespace BeltainsTools.Pooling
             OnRecycle
         }
 
+        [AutoStaticsCleanup]
         static Dictionary<int, PooledTypeMessager> s_TypeHashMessagerLookup = null;
         Dictionary<MessageTypes, Action<Component>[]> m_MessageDelegateLookup;
+        [AutoStaticsCleanup]
         static string[] s_MessageTypesAsText = null;
+        [AutoStaticsCleanup]
         static HashSet<Component> s_Unmessageables = new HashSet<Component>();
 
         public PooledTypeMessager(Type type)
@@ -201,8 +206,11 @@ namespace BeltainsTools.Pooling
         }
 
 
+        [AutoStaticsCleanup]
         static MethodInfo _s_genericCreateDelegateHelper;
+        [AutoStaticsCleanup]
         static List<Action<Component>> _s_TempDelegatesList;
+        [AutoStaticsCleanup]
         static List<MethodInfo> _s_TempDelegateMethodInfoList;
         static Action<Component>[] GetDelegatesFor(Type type, string methodName)
         {

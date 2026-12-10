@@ -2,11 +2,12 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BeltainsTools.Occlusion
 {
     /// <summary>A class that handles fading/disabling of objects between a given camera and a target</summary>
-    public abstract class TargetOcclusionMasker<TOccluder, TTarget> where TOccluder : new()
+    public abstract partial class TargetOcclusionMasker<TOccluder, TTarget> where TOccluder : new()
     {
         protected Camera m_Cam;
         protected TTarget[] m_Targets;
@@ -14,6 +15,7 @@ namespace BeltainsTools.Occlusion
         protected HashSet<TOccluder> m_Occluders = new HashSet<TOccluder>(128);
 
 #if UNITY_EDITOR
+        [AutoStaticsCleanup]
         protected static bool s_Debugging = true;
 #endif
 
@@ -74,7 +76,7 @@ namespace BeltainsTools.Occlusion
         }
     }
 
-    public class RayVolumeTargetOcclusionMasker<TOccluder> : TargetOcclusionMasker<TOccluder, BoxCollider> where TOccluder : new()
+    public partial class RayVolumeTargetOcclusionMasker<TOccluder> : TargetOcclusionMasker<TOccluder, BoxCollider> where TOccluder : new()
     {
         protected ProbeConfig m_ProbeConfig;
         protected Func<Collider, TOccluder> GetOccluderFromColliderDelegate;
@@ -106,10 +108,14 @@ namespace BeltainsTools.Occlusion
 
 
 #if UNITY_EDITOR
+        [AutoStaticsCleanup]
         protected static Ray[] _debug_LastFrameRays = new Ray[0];
 #endif
+        [NoAutoStaticsCleanup]
         static Bounds _s_TargetScreenBounds = new Bounds();
+        [NoAutoStaticsCleanup]
         static RaycastHit[] _s_RayHitCache = new RaycastHit[16];
+        [AutoStaticsCleanup]
         static HashSet<TOccluder> _s_NewOccluders = new HashSet<TOccluder>();
         public override HashSet<TOccluder> RebuildOccluderList()
         {
