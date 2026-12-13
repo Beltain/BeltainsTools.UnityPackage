@@ -35,6 +35,7 @@ namespace BeltainsTools
         public override void SetAssets(IEnumerable<object> assets)
         {
             m_Assets = assets.Cast<TAsset>().ToArray();
+            m_LookupTable = null; // rebuilt on next use
         }
 
         public IEnumerator<TAsset> GetEnumerator()
@@ -80,6 +81,13 @@ namespace BeltainsTools
 
             if (warnOfNulls)
                 d.LogWarning($"Empty entries detected in {name} asset register object! Please remove all empty entries from the assets array!");
+        }
+
+
+        // NB: covers the assets array being edited by hand, and undo. Without a domain reload the lookup outlives the play session it was built in
+        protected virtual void OnValidate()
+        {
+            m_LookupTable = null;
         }
     }
 }

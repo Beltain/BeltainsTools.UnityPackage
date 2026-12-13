@@ -1,3 +1,11 @@
+## \[0.4.2-alpha] - \[13/12/26]
+
+## Fix for Asset Registers
+
+* Asset registers now clear their lookup table whenever their assets change (rebuilds, inspector edits and undo). Without a domain reload, the old table was carried over between play sessions and could miss new entries
+
+
+
 ## \[0.4.1-alpha] - \[13/12/26]
 
 ## Outlines
