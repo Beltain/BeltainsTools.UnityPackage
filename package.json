@@ -1,6 +1,6 @@
 {
   "name": "com.beltainjordaan.beltainstools",
-  "version": "0.4.0-alpha",
+  "version": "0.4.1-alpha",
   "displayName": "BeltainsTools",
   "description": "A collection of helpful Unity tools, utilities, and extensions for a more enjoyable game dev experience.",
   "unity": "6000.7",
@@ -8,7 +8,8 @@
     "com.mackysoft.serializereference-extensions": "https://github.com/mackysoft/Unity-SerializeReferenceExtensions.git?path=Assets/MackySoft/MackySoft.SerializeReferenceExtensions",
     "com.unity.nuget.newtonsoft-json": "3.2.1",
     "com.unity.ai.navigation": "2.0.5",
-    "com.unity.cinemachine": "3.1.7"
+    "com.unity.cinemachine": "3.1.7",
+    "com.unity.render-pipelines.universal": "17.7.0"
  },
   "author": {
     "name": "Beltain Jordaan",

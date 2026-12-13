@@ -1,3 +1,16 @@
+## \[0.4.1-alpha] - \[13/12/26]
+
+## Outlines
+
+* Added the Outlineable component, for drawing a silhouette outline around an object and its children. Push a modifier (optional colour and priority) to outline it and remove the modifier when done, or tick Outline By Default
+* Added the PostProcessOutline volume override for the look of all outlines (intensity, default colour, edge method, thickness and depth range)
+* Added PostProcessOutlineRendererFeature, which draws the outlines. Needs adding to the active URP renderer
+* Added Outlines project settings (Project Settings > Graphics), for picking which rendering layer outlined objects are put on. Layer 7 by default
+* Outlines are in their own assembly (com.beltainjordaan.beltainstools.outlines)
+* Added a dependency on the Universal Render Pipeline (17.7.0)
+
+
+
 ## \[0.4.0-alpha] - \[10/12/26]
 
 ## CoreCLR Preparation

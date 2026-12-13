@@ -16,6 +16,7 @@ Here's a rundown of the high level features of the package:
 * <b>IO</b> - Includes and easy to use compressed file saving/loading system.
 * <b>UI Line Renderer</b> - A user friendly line renderer for Unity's canvas renderer.
 * <b>UI Line Graph</b> - A simple line graph component that allows for dataset readouts.
+* <b>Outlines</b> - Silhouette outlines for any object, with per-object colours. Uses the Universal Render Pipeline.
 * <b>State Machine Frameworks</b> - Code frameworks for Finite and Hierarchical Finite State Machines, with the latter supporting transition sequencing.
 
 
