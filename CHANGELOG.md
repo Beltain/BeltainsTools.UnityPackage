@@ -1,3 +1,13 @@
+## \[0.4.3-alpha] - \[15/12/26]
+
+## Occlusion Masker Tweaks
+
+* Added ProbeConfig.RayStartBehindCamera to RayVolumeTargetOcclusionMasker, for starting its rays some distance behind the camera. Anything in that space still counts as in the way, so occluders don't reappear as soon as the camera moves past them. 0 by default, which keeps the old behaviour
+* Edge padding is now split evenly between all sides of the ray grid. Before, it was only taken off the top and right
+* Each masker now keeps its own debug rays, so their gizmos are right with more than one masker in the scene
+* CameraUtilities.GetScreenBoundsForWorldBounds no longer allocates, and projects each corner once instead of four times
+
+
 ## \[0.4.2-alpha] - \[13/12/26]
 
 ## Fix for Asset Registers

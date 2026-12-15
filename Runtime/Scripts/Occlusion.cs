@@ -89,6 +89,8 @@ namespace BeltainsTools.Occlusion
             public float EdgePadding;
             public float RayLength;
             public float MaxCameraOrthoSize;
+            /// <summary>How far behind the camera the rays start, so anything just behind it still counts as in the way. 0 starts them at the camera. Doesn't count towards <see cref="RayLength"/></summary>
+            public float RayStartBehindCamera;
         }
 
 
@@ -108,8 +110,7 @@ namespace BeltainsTools.Occlusion
 
 
 #if UNITY_EDITOR
-        [AutoStaticsCleanup]
-        protected static Ray[] _debug_LastFrameRays = new Ray[0];
+        protected Ray[] _debug_LastFrameRays = new Ray[0];
 #endif
         [NoAutoStaticsCleanup]
         static Bounds _s_TargetScreenBounds = new Bounds();
@@ -136,9 +137,11 @@ namespace BeltainsTools.Occlusion
             }
 #endif
 
+            float rayLength = m_ProbeConfig.RayLength + m_ProbeConfig.RayStartBehindCamera;
             for (int i = 0; i < m_Targets.Length; i++)
             {
                 m_Cam.GetScreenBoundsForWorldBounds(m_Targets[i].bounds, ref _s_TargetScreenBounds);
+                Vector3 gridStart = _s_TargetScreenBounds.min + (_s_TargetScreenBounds.size * (m_ProbeConfig.EdgePadding * 0.5f)); // padding split evenly between both sides
                 float rayRowSpacing = (_s_TargetScreenBounds.size.y * (1f - m_ProbeConfig.EdgePadding)) / (m_ProbeConfig.Frequency - 1);
                 float rayColSpacing = (_s_TargetScreenBounds.size.x * (1f - m_ProbeConfig.EdgePadding)) / (m_ProbeConfig.Frequency - 1);
 
@@ -147,12 +150,13 @@ namespace BeltainsTools.Occlusion
                 {
                     for (int y = 0; y < m_ProbeConfig.Frequency; y++)
                     {
-                        Ray ray = m_Cam.ScreenPointToRay(_s_TargetScreenBounds.min + new Vector3(x * rayColSpacing, y * rayRowSpacing));
+                        Ray ray = m_Cam.ScreenPointToRay(gridStart + new Vector3(x * rayColSpacing, y * rayRowSpacing));
+                        ray.origin -= ray.direction * m_ProbeConfig.RayStartBehindCamera;
 #if UNITY_EDITOR
                         if (s_Debugging)
                             _debug_LastFrameRays[xyIndex] = ray;
 #endif
-                        int hitCount = Physics.RaycastNonAlloc(ray, _s_RayHitCache, m_ProbeConfig.RayLength, m_ProbeConfig.OccluderLayerMask | m_ProbeConfig.VolumeLayerMask);
+                        int hitCount = Physics.RaycastNonAlloc(ray, _s_RayHitCache, rayLength, m_ProbeConfig.OccluderLayerMask | m_ProbeConfig.VolumeLayerMask);
                         float closestFocusAreaDist = -1;
                         for (int j = 0; j < hitCount; j++)
                         {
@@ -163,7 +167,7 @@ namespace BeltainsTools.Occlusion
 
 #if UNITY_EDITOR
                         if (s_Debugging)
-                            _debug_LastFrameClosestHits[xyIndex] = ray.origin + (ray.direction * (closestFocusAreaDist != -1 ? closestFocusAreaDist : m_ProbeConfig.RayLength));
+                            _debug_LastFrameClosestHits[xyIndex] = ray.origin + (ray.direction * (closestFocusAreaDist != -1 ? closestFocusAreaDist : rayLength));
 #endif
 
                         if (closestFocusAreaDist != -1)
@@ -217,7 +221,7 @@ namespace BeltainsTools.Occlusion
                 Gizmos.color = Color.green;
                 Gizmos.DrawLine(_debug_LastFrameRays[i].origin, _debug_LastFrameClosestHits[i]);
                 Gizmos.color = Color.red;
-                Gizmos.DrawLine(_debug_LastFrameClosestHits[i], _debug_LastFrameRays[i].origin + (_debug_LastFrameRays[i].direction * m_ProbeConfig.RayLength));
+                Gizmos.DrawLine(_debug_LastFrameClosestHits[i], _debug_LastFrameRays[i].origin + (_debug_LastFrameRays[i].direction * (m_ProbeConfig.RayLength + m_ProbeConfig.RayStartBehindCamera)));
             }
 #endif
         }
