@@ -1,3 +1,13 @@
+## \[0.4.4-alpha] - \[15/12/26]
+
+## Occlusion Masker Close-Up Fixes
+
+* RayVolumeTargetOcclusionMasker now only casts rays at the part of a target that's on screen. With the camera inside or right up against a target, its corners behind the camera used to throw the ray grid far off to the sides, catching occluders that weren't in the way
+* Rays started behind the camera now start from straight behind it and are aimed at the same far points, as if the camera had pulled back. Before, they were moved back along themselves, which took side rays over to the camera's other side and hid occluders there
+* Added CameraUtilities.TryGetOnScreenBoundsForWorldBounds (and a Camera extension), which gets only the on-screen part of some world bounds and uses the whole screen when any corner is behind a perspective camera
+* Debug gizmo rays now end where each ray actually ends
+
+
 ## \[0.4.3-alpha] - \[15/12/26]
 
 ## Occlusion Masker Tweaks

@@ -104,6 +104,42 @@ namespace BeltainsTools.Utilities
             outBounds.SetMinMax(min, max);
         }
 
+        /// <summary>Like <see cref="GetScreenBoundsForWorldBounds(Camera, UnityEngine.Bounds, ref UnityEngine.Bounds)"/>, but only the part that's on <paramref name="cam"/>'s screen</summary>
+        /// <returns>False if none of it's on screen</returns>
+        /// <remarks>NB: if any corner is behind a perspective camera, the whole screen is used. Those corners can't be projected, they land mirrored or far off screen</remarks>
+        public static bool TryGetOnScreenBoundsForWorldBounds(Camera cam, UnityEngine.Bounds worldObjectBounds, ref UnityEngine.Bounds outBounds)
+        {
+            Rect screen = cam.pixelRect;
+            Vector3 c = worldObjectBounds.center;
+            Vector3 e = worldObjectBounds.extents;
+
+            Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = new Vector3(
+                    (i & 1) == 0 ? c.x + e.x : c.x - e.x,
+                    (i & 2) == 0 ? c.y + e.y : c.y - e.y,
+                    (i & 4) == 0 ? c.z + e.z : c.z - e.z);
+                Vector3 screenCorner = cam.WorldToScreenPoint(corner);
+                if (!cam.orthographic && screenCorner.z < cam.nearClipPlane)
+                {
+                    outBounds.SetMinMax(screen.min, screen.max);
+                    return true;
+                }
+                min = Vector2.Min(min, screenCorner);
+                max = Vector2.Max(max, screenCorner);
+            }
+
+            min = Vector2.Max(min, screen.min);
+            max = Vector2.Min(max, screen.max);
+            if (min.x > max.x || min.y > max.y)
+                return false;
+
+            outBounds.SetMinMax(min, max);
+            return true;
+        }
+
         /// <summary>Get the screen bounds for a given target and all its children using each object's meshes. This is a costlier but more accurate version of <see cref="GetScreenBoundsForTargetWorldBounds"/></summary>
         public static UnityEngine.Bounds GetScreenBoundsForTargetMeshes<T>(Camera cam, T target) where T : Component
         {

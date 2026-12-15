@@ -41,6 +41,10 @@ namespace BeltainsTools
         public static void GetScreenBoundsForWorldBounds(this Camera cam, UnityEngine.Bounds worldObjectBounds, ref UnityEngine.Bounds outBounds)
             => CameraUtilities.GetScreenBoundsForWorldBounds(cam, worldObjectBounds, ref outBounds);
 
+        /// <inheritdoc cref="CameraUtilities.TryGetOnScreenBoundsForWorldBounds(Camera, Bounds, ref Bounds)"/>
+        public static bool TryGetOnScreenBoundsForWorldBounds(this Camera cam, UnityEngine.Bounds worldObjectBounds, ref UnityEngine.Bounds outBounds)
+            => CameraUtilities.TryGetOnScreenBoundsForWorldBounds(cam, worldObjectBounds, ref outBounds);
+
         /// <inheritdoc cref="CameraUtilities.GetScreenBoundsForTargetMeshes{T}(Camera, T)"/>
         public static UnityEngine.Bounds GetScreenBoundsForTargetMeshes<T>(this Camera cam, T target) where T : Component
             => CameraUtilities.GetScreenBoundsForTargetMeshes<T>(cam, target);
