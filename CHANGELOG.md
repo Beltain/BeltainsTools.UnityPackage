@@ -1,3 +1,14 @@
+## \[0.4.6-alpha] - \[18/12/26]
+
+## Kickable Damped Springs
+
+* Added Velocity, SetVelocity, AddVelocity, Stop and IsSettled to DampedSprings, so they can be knocked about and not just given targets. Quaternion springs have no AddVelocity
+* Springs now only go to sleep once they're on their target and have stopped. Before, they slept whatever their velocity, so one passing its target at the wrong moment froze there and then shot off when its target next moved. They also settle exactly on their target as they go to sleep
+* Set(value) and Init(value) now drop any velocity. Set(target, current) still keeps it
+* SpringyTransform's instant moves drop any velocity too
+* Quaternion springs no longer go to sleep while they still have some roll left to go
+
+
 ## \[0.4.5-alpha] - \[18/12/26]
 
 ## Input Router Drag Target Fix

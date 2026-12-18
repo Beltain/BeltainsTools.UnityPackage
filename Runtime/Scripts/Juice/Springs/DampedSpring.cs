@@ -58,12 +58,18 @@ namespace BeltainsTools.Juice
             public void Update(float deltaTime)
             {
                 if (m_Epsilon > 0f && GetIsResting(m_Epsilon))
+                {
+                    Settle();
                     return;
+                }
                 OnUpdate(deltaTime);
             }
 
-            /// <summary>Whether or not to update the Damped Spring based on the provided epsilon</summary>
+            /// <summary>Whether it's close enough to its target, and slow enough to stay there, to stop updating</summary>
+            /// <remarks>NB: a speed of epsilon x frequency is about what it takes to get epsilon away from the target</remarks>
             protected abstract bool GetIsResting(float epsilon);
+            /// <summary>Stop dead on the target</summary>
+            protected abstract void Settle();
             protected abstract void OnUpdate(float deltaTime);
         }
 
@@ -81,6 +87,10 @@ namespace BeltainsTools.Juice
 
             public T Current => m_CurrentValue;
             public T Target => m_TargetValue;
+            /// <summary>How fast <see cref="Current"/> is changing, per second</summary>
+            public T Velocity => m_CurrentVelocity;
+            /// <summary>Whether it's stopped exactly on its target. Springs with an epsilon of 0 may never quite get there</summary>
+            public bool IsSettled => m_CurrentValue.Equals(m_TargetValue) && m_CurrentVelocity.Equals(default(T));
 
             [System.Obsolete("Please use Current instead!")]
             public T Value => m_CurrentValue;
@@ -101,7 +111,11 @@ namespace BeltainsTools.Juice
             }
 
             /// <inheritdoc cref="Init(T, T, ValueChangedDelegate)"/>
-            public void Init(T value, ValueChangedDelegate onValueChanged = null) => Init(value, value, onValueChanged);
+            public void Init(T value, ValueChangedDelegate onValueChanged = null)
+            {
+                Stop();
+                Init(value, value, onValueChanged);
+            }
             /// <summary>
             /// Initialise this <see cref="DampedSpring"/> with starting values and an optional callback.
             /// <para>Please ensure <see cref="DeInit"/> is called before trying to initialise again.</para>
@@ -128,9 +142,13 @@ namespace BeltainsTools.Juice
                 m_ValueChangedListeners.Remove(callback);
             }
 
-            /// <inheritdoc cref="Set(T, T)"/>
-            public void Set(T value) => Set(value, value);
-            /// <summary>Set the <see cref="Current"/> and <see cref="Target"/> values instantly, forcing a 0s update</summary>
+            /// <summary>Move to <paramref name="value"/> instantly and stay there, dropping any velocity</summary>
+            public void Set(T value)
+            {
+                Stop();
+                Set(value, value);
+            }
+            /// <summary>Set the <see cref="Current"/> and <see cref="Target"/> values instantly, forcing a 0s update. Keeps its velocity, see <see cref="Stop"/></summary>
             public void Set(T target, T current)
             {
                 SetTarget_internal(target);
@@ -150,12 +168,23 @@ namespace BeltainsTools.Juice
                     listener.Invoke(m_CurrentValue);
             }
 
+            /// <summary>Set how fast it's moving, eg. to knock it away from its target</summary>
+            public void SetVelocity(T velocity) => m_CurrentVelocity = velocity;
+            /// <summary>Drop any velocity. It still heads for its target if it isn't there yet</summary>
+            public void Stop() => m_CurrentVelocity = default;
+
             public void SetTarget(T targetRestValue) => SetTarget_internal(targetRestValue);
             private void SetTarget_internal(T targetRestValue)
             {
                 m_TargetValue = targetRestValue;
             }
 
+
+            protected override void Settle()
+            {
+                Stop();
+                SetCurrent_internal(m_TargetValue, forceSet: false);
+            }
 
             protected abstract void OnUpdate(float deltaTime, ref T currentValue, ref T currentVelocity, T targetValue);
             protected override void OnUpdate(float deltaTime)
@@ -177,9 +206,12 @@ namespace BeltainsTools.Juice
                 : base(frequency, damping01, restValue, startValue, epsilon) { }
 
 
+            /// <summary>Knock it, on top of however fast it's already moving</summary>
+            public void AddVelocity(float velocity) => SetVelocity(Velocity + velocity);
+
             protected override bool GetIsResting(float epsilon)
             {
-                return Current.Approximately(Target, epsilon);
+                return Current.Approximately(Target, epsilon) && Mathf.Abs(Velocity) <= epsilon * m_Frequency;
             }
 
             protected override void OnUpdate(
@@ -202,9 +234,13 @@ namespace BeltainsTools.Juice
                 : base(frequency, damping01, restValue, startValue, epsilon) { }
 
 
+            /// <summary>Knock it, on top of however fast it's already moving</summary>
+            public void AddVelocity(UnityEngine.Vector2 velocity) => SetVelocity(Velocity + velocity);
+
             protected override bool GetIsResting(float epsilon)
             {
-                return UnityEngine.Vector2.SqrMagnitude(Current - Target) < epsilon * epsilon;
+                float maxSpeed = epsilon * m_Frequency;
+                return UnityEngine.Vector2.SqrMagnitude(Current - Target) < epsilon * epsilon && UnityEngine.Vector2.SqrMagnitude(Velocity) <= maxSpeed * maxSpeed;
             }
 
             protected override void OnUpdate(
@@ -227,9 +263,13 @@ namespace BeltainsTools.Juice
                 : base(frequency, damping01, restValue, startValue, epsilon) { }
 
 
+            /// <summary>Knock it, on top of however fast it's already moving</summary>
+            public void AddVelocity(UnityEngine.Vector3 velocity) => SetVelocity(Velocity + velocity);
+
             protected override bool GetIsResting(float epsilon)
             {
-                return UnityEngine.Vector3.SqrMagnitude(Current - Target) < epsilon * epsilon;
+                float maxSpeed = epsilon * m_Frequency;
+                return UnityEngine.Vector3.SqrMagnitude(Current - Target) < epsilon * epsilon && UnityEngine.Vector3.SqrMagnitude(Velocity) <= maxSpeed * maxSpeed;
             }
 
             protected override void OnUpdate(
@@ -252,9 +292,13 @@ namespace BeltainsTools.Juice
                 : base(frequency, damping01, restValue, startValue, epsilon) { }
 
 
+            /// <summary>Knock it, on top of however fast it's already moving</summary>
+            public void AddVelocity(UnityEngine.Vector4 velocity) => SetVelocity(Velocity + velocity);
+
             protected override bool GetIsResting(float epsilon)
             {
-                return UnityEngine.Vector4.SqrMagnitude(Current - Target) < epsilon * epsilon;
+                float maxSpeed = epsilon * m_Frequency;
+                return UnityEngine.Vector4.SqrMagnitude(Current - Target) < epsilon * epsilon && UnityEngine.Vector4.SqrMagnitude(Velocity) <= maxSpeed * maxSpeed;
             }
 
             protected override void OnUpdate(
@@ -278,7 +322,16 @@ namespace BeltainsTools.Juice
 
             protected override bool GetIsResting(float epsilon)
             {
-                return UnityEngine.Vector3.Angle(Current * UnityEngine.Vector3.forward, Target * UnityEngine.Vector3.forward) < epsilon;
+                // NB: by component like it's sprung, comparing directions would miss any roll. Negated is the same rotation
+                float maxSpeed = epsilon * m_Frequency;
+                float sign = UnityEngine.Quaternion.Dot(Current, Target) < 0f ? -1f : 1f;
+                return GetSqrDistance(Current, Target, sign) < epsilon * epsilon && GetSqrDistance(Velocity, default, 1f) <= maxSpeed * maxSpeed;
+            }
+
+            private static float GetSqrDistance(UnityEngine.Quaternion a, UnityEngine.Quaternion b, float sign)
+            {
+                UnityEngine.Vector4 difference = new UnityEngine.Vector4(a.x - b.x * sign, a.y - b.y * sign, a.z - b.z * sign, a.w - b.w * sign);
+                return difference.sqrMagnitude;
             }
 
             protected override void OnUpdate(

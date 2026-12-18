@@ -61,21 +61,30 @@ namespace BeltainsTools.Juice
         {
             m_PositionSpring.SetTarget(targetPos);
             if (instantly)
+            {
+                m_PositionSpring.Stop(); // or it'd swing straight off again
                 m_PositionSpring.SetCurrent(targetPos);
+            }
         }
 
         public void SetRotation(Quaternion targetRot, bool instantly)
         {
             m_RotationSpring.SetTarget(targetRot);
             if (instantly)
+            {
+                m_RotationSpring.Stop(); // or it'd swing straight off again
                 m_RotationSpring.SetCurrent(targetRot);
+            }
         }
 
         public void SetLocalScale(Vector3 targetScale, bool instantly)
         {
             m_LocalScaleSpring.SetTarget(targetScale);
             if (instantly)
+            {
+                m_LocalScaleSpring.Stop(); // or it'd swing straight off again
                 m_LocalScaleSpring.SetCurrent(targetScale);
+            }
         }
 
 
