@@ -1,3 +1,13 @@
+## \[0.4.5-alpha] - \[18/12/26]
+
+## Input Router Drag Target Fix
+
+* Drags now go to whatever was pressed. Before, the target was only looked up once the pointer had passed the drag threshold, so quick drags could miss small objects or pick up whatever was next to them, and pressing on nothing then moving onto something dragged it
+* Added OriginHit to PointerEventData.Click and PointerEventData.Drag, for what was pressed and where. Its GetCurrentPoint() follows the object if it has moved since. The pointer passed to drag events is still where the pointer is now
+* Drag handlers destroyed or disabled between the press and the drag starting are skipped
+* Drag handlers no longer need to implement all of IDragHandler, ones that only implemented part of it threw errors
+
+
 ## \[0.4.4-alpha] - \[15/12/26]
 
 ## Occlusion Masker Close-Up Fixes

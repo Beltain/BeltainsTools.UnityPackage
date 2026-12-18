@@ -276,6 +276,8 @@ namespace BeltainsTools.PlayerInteraction
             {
                 InputType = inputType,
                 ScreenOrigin = m_Pointer.ScreenPosition,
+                OriginHit = new PointerEventData.Hit(m_Pointer),
+                DragHandlers = m_Pointer.GetEventComponents<IDragHandlerBase>(),
                 Handlers = m_Pointer.GetEventComponents<IClickHandlerBase>()
             };
             m_Pointer.Clicks.Add(inputType, click);
@@ -353,6 +355,9 @@ namespace BeltainsTools.PlayerInteraction
 
 
 
+        /// <summary>Whether a handler found on press can still be dragged. It could have been destroyed or disabled (eg. sent back to a pool) since</summary>
+        private static bool GetIsAvailable(IDragHandlerBase handler) => handler is Component component && component != null && component.gameObject.activeInHierarchy;
+
         private void HandleDragStartEvent(PointerEventData.Click click)
         {
             PointerEventData.Drag drag = new PointerEventData.Drag
@@ -360,16 +365,17 @@ namespace BeltainsTools.PlayerInteraction
                 InputType = click.InputType,
                 ScreenOrigin = click.ScreenOrigin,
                 ScreenPosition = m_Pointer.ScreenPosition,
-                Handlers = m_Pointer.GetEventComponents<IDragHandlerBase>()
+                OriginHit = click.OriginHit,
+                Handlers = click.DragHandlers?.Where(GetIsAvailable).ToArray() // NB: from where it was pressed, the pointer could be over something else by now
             };
 
-            if (drag.Handlers == null || 
+            if (drag.Handlers == null || drag.Handlers.Length == 0 ||
                 drag.Handlers.Any(r => r is IDragInitialiser dragInitialiser && !dragInitialiser.OnTryInitialiseDrag(m_Pointer, drag)))
                 return; // if any drag initialiser fails, don't start the drag
 
             click.Drag = drag;
 
-            foreach (IDragStartHandler dragHandler in drag.Handlers.Select(r => r as IDragStartHandler))
+            foreach (IDragStartHandler dragHandler in drag.Handlers.OfType<IDragStartHandler>())
                 dragHandler.OnDragStart(m_Pointer, drag);
         }
 
@@ -377,13 +383,13 @@ namespace BeltainsTools.PlayerInteraction
         {
             click.Drag.ScreenPosition = m_Pointer.ScreenPosition;
 
-            foreach (IDragUpdateHandler dragHandler in click.Drag.Handlers.Where(r => r != null).Select(r => r as IDragUpdateHandler))
+            foreach (IDragUpdateHandler dragHandler in click.Drag.Handlers.OfType<IDragUpdateHandler>())
                 dragHandler.OnDrag(m_Pointer, click.Drag);
         }
 
         private void HandleDragStopEvent(PointerEventData.Click click)
         {
-            foreach (IDragEndHandler dragHandler in click.Drag.Handlers.Where(r => r != null).Select(r => r as IDragEndHandler))
+            foreach (IDragEndHandler dragHandler in click.Drag.Handlers.OfType<IDragEndHandler>())
                 dragHandler.OnDragEnd(m_Pointer, click.Drag);
 
             click.Drag = null;
@@ -456,11 +462,38 @@ namespace BeltainsTools.PlayerInteraction
             Secondary = 1 << 1,
         }
 
+        /// <summary>What the pointer was over at some point</summary>
+        public readonly struct Hit
+        {
+            /// <summary>Null if it wasn't over anything</summary>
+            public readonly GameObject GameObject;
+            /// <summary>Where it hit, in world space. Negative infinity if it didn't</summary>
+            public readonly Vector3 Point;
+            public readonly Vector3 Normal;
+
+            private readonly Vector3 m_LocalPoint;
+
+            public Hit(PointerEventData pointer)
+            {
+                GameObject = pointer.GameObjectOver;
+                Point = pointer.HitPoint;
+                Normal = pointer.HitNormal;
+                m_LocalPoint = GameObject != null ? GameObject.transform.InverseTransformPoint(Point) : Point;
+            }
+
+            /// <summary>Where the hit spot is now, if what was hit has moved since. Same as <see cref="Point"/> if nothing was hit or it's gone</summary>
+            public Vector3 GetCurrentPoint() => GameObject != null ? GameObject.transform.TransformPoint(m_LocalPoint) : Point;
+        }
+
         public class Click
         {
             public InputTypes InputType;
             public Vector2 ScreenOrigin;
+            /// <summary>What was pressed</summary>
+            public Hit OriginHit;
             public IClickHandlerBase[] Handlers;
+            /// <summary>The drag handlers of what was pressed, for if this turns into a drag</summary>
+            public IDragHandlerBase[] DragHandlers;
 
             public bool HasAttemptedDrag;
             public Drag Drag;
@@ -472,6 +505,8 @@ namespace BeltainsTools.PlayerInteraction
         {
             public InputTypes InputType;
             public Vector2 ScreenOrigin;
+            /// <summary>What was pressed to start the drag. The pointer has already moved by the time a drag starts, so use this rather than the pointer for what's being dragged</summary>
+            public Hit OriginHit;
             public Vector2 ScreenPosition;
             public IDragHandlerBase[] Handlers;
             /// <summary>Set before <see cref="IDragEndHandler.OnDragEnd"/>. True if the drag was cut short (eg. its input map was disabled mid drag) rather than released, so treat it as a cancel</summary>

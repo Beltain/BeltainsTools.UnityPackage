@@ -24,6 +24,7 @@ namespace BeltainsTools.PlayerInteraction
         void OnClickUp(PointerEventData pointerData, PointerEventData.Click clickData);
     }
 
+    /// <remarks>NB: found on whatever was pressed, not what the pointer is over once it has moved far enough to count as a drag. See <see cref="PointerEventData.Drag.OriginHit"/> for what that was</remarks>
     public interface IDragHandlerBase { }
     public interface IDragHandler : IDragStartHandler, IDragUpdateHandler, IDragEndHandler { }
 
